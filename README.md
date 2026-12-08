@@ -128,9 +128,7 @@ Web application developed as a final graduation project, focused on library mana
 ## 🐍 Contribution Snake
 
 <div align="center">
-
-  <img width="100%" src="./assets/github-snake.svg" alt="GitHub Contribution Snake Animation"/>
-
+  <img width="100%" src="./assets/github-snake.svg?v=2" alt="GitHub Contribution Snake Animation"/>
 </div>
 
 ---
