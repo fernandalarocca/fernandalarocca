@@ -23,6 +23,10 @@
 
 ## 👩‍💻 About Me
 
+<div align="center">
+  <img src="./assets/github-stats.svg" alt="GitHub Statistics"/>
+</div>
+
 I'm a Software Developer with a degree in Systems Analysis and Development and currently pursuing a postgraduate specialization in Public Management.
 
 My professional experience includes technical support, back-end and full-stack development, system integration, and web application development.
@@ -92,11 +96,8 @@ Web application developed as a final graduation project, focused on library mana
 ## 📊 GitHub Statistics
 
 <div align="center">
-
-  <img width="48%" src="./assets/github-stats.svg" alt="GitHub Statistics"/>
-
-  <img width="48%" src="./assets/top-languages.svg" alt="Most Used Languages"/>
-
+  <img height="165" src="./assets/github-stats.svg" alt="GitHub Statistics"/>
+  <img height="165" src="./assets/top-languages.svg" alt="Most Used Languages"/>
 </div>
 
 ---
