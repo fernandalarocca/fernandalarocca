@@ -1,0 +1,284 @@
+
+name: Update GitHub Profile Metrics
+
+on:
+  schedule:
+    - cron: "17 3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: profile-assets
+  cancel-in-progress: false
+
+jobs:
+  generate-metrics:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Create assets directory
+        run: mkdir -p assets
+
+      - name: Generate GitHub Statistics
+        uses: stats-organization/github-readme-stats-action@v2
+        with:
+          card: stats
+          path: assets/github-stats.svg
+          token: ${{ secrets.GITHUB_TOKEN }}
+          fail_on_error: true
+          options: "username=fernandalarocca&show_icons=true&bg_color=0F172A&title_color=A78BFA&text_color=F8FAFC&icon_color=06B6D4&border_color=7C3AED&border_radius=10&hide_rank=true"
+
+      - name: Generate Most Used Languages
+        uses: stats-organization/github-readme-stats-action@v2
+        with:
+          card: top-langs
+          path: assets/top-languages.svg
+          token: ${{ secrets.GITHUB_TOKEN }}
+          fail_on_error: true
+          options: "username=fernandalarocca&layout=compact&langs_count=8&bg_color=0F172A&title_color=A78BFA&text_color=F8FAFC&border_color=7C3AED&border_radius=10"
+
+      - name: Generate Contribution Activity Graph
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_USERNAME: fernandalarocca
+        run: |
+          python3 <<'PY'
+          import json
+          import os
+          import urllib.request
+          import math
+          from pathlib import Path
+          from datetime import datetime
+
+          username = os.environ["GH_USERNAME"]
+          token = os.environ["GH_TOKEN"]
+
+          query = """
+          query($login: String!) {
+            user(login: $login) {
+              contributionsCollection {
+                contributionCalendar {
+                  weeks {
+                    contributionDays {
+                      date
+                      contributionCount
+                    }
+                  }
+                }
+              }
+            }
+          }
+          """
+
+          request = urllib.request.Request(
+              "https://api.github.com/graphql",
+              data=json.dumps({
+                  "query": query,
+                  "variables": {"login": username}
+              }).encode(),
+              headers={
+                  "Authorization": f"Bearer {token}",
+                  "Content-Type": "application/json",
+                  "User-Agent": "github-profile-metrics"
+              }
+          )
+
+          with urllib.request.urlopen(request, timeout=60) as response:
+              result = json.load(response)
+
+          if result.get("errors"):
+              raise RuntimeError(result["errors"])
+
+          calendar = result["data"]["user"][
+              "contributionsCollection"
+          ]["contributionCalendar"]
+
+          days = sorted(
+              [
+                  day
+                  for week in calendar["weeks"]
+                  for day in week["contributionDays"]
+              ],
+              key=lambda day: day["date"]
+          )[-31:]
+
+          if not days:
+              raise RuntimeError("No contribution data returned.")
+
+          values = [
+              day["contributionCount"]
+              for day in days
+          ]
+
+          total = sum(values)
+          active_days = sum(value > 0 for value in values)
+
+          width = 850
+          height = 300
+          left = 65
+          right = 30
+          top = 90
+          bottom = 55
+
+          plot_width = width - left - right
+          plot_height = height - top - bottom
+          baseline = top + plot_height
+
+          maximum = max(
+              4,
+              math.ceil(max(values) / 4) * 4
+          )
+
+          points = [
+              (
+                  left + (i * plot_width / max(1, len(values) - 1)),
+                  baseline - value * plot_height / maximum
+              )
+              for i, value in enumerate(values)
+          ]
+
+          line = " ".join(
+              f"{x:.2f},{y:.2f}"
+              for x, y in points
+          )
+
+          area = (
+              f"{points[0][0]:.2f},{baseline} "
+              + line
+              + f" {points[-1][0]:.2f},{baseline}"
+          )
+
+          svg = [f'''
+          <svg xmlns="http://www.w3.org/2000/svg"
+               width="{width}"
+               height="{height}"
+               viewBox="0 0 {width} {height}"
+               role="img"
+               aria-label="GitHub contribution activity">
+            <title>GitHub Contribution Activity</title>
+            <defs>
+              <linearGradient id="area"
+                  x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#2563EB"
+                      stop-opacity="0.42"/>
+                <stop offset="100%" stop-color="#7C3AED"
+                      stop-opacity="0.04"/>
+              </linearGradient>
+            </defs>
+
+            <rect x="0.5" y="0.5"
+                  width="{width - 1}"
+                  height="{height - 1}"
+                  rx="10"
+                  fill="#0F172A"
+                  stroke="#7C3AED"/>
+
+            <g font-family="Arial, sans-serif">
+              <text x="{width / 2}" y="32"
+                    text-anchor="middle"
+                    fill="#A78BFA"
+                    font-size="21"
+                    font-weight="bold">
+                Contribution Activity
+              </text>
+
+              <text x="{width / 2}" y="57"
+                    text-anchor="middle"
+                    fill="#F8FAFC"
+                    font-size="13">
+                Last {len(days)} days:
+                {total} contributions |
+                {active_days} active days
+              </text>
+          ''']
+
+          for i in range(5):
+              value = maximum * i // 4
+              y = baseline - value * plot_height / maximum
+
+              svg.append(f'''
+                <line x1="{left}" y1="{y}"
+                      x2="{width - right}" y2="{y}"
+                      stroke="#334155"
+                      stroke-dasharray="4 4"/>
+
+                <text x="{left - 12}" y="{y + 4}"
+                      text-anchor="end"
+                      font-size="11"
+                      fill="#CBD5E1">{value}</text>
+              ''')
+
+          svg.append(f'''
+              <polygon points="{area}" fill="url(#area)"/>
+
+              <polyline points="{line}"
+                        fill="none"
+                        stroke="#06B6D4"
+                        stroke-width="2.5"
+                        stroke-linejoin="round"
+                        stroke-linecap="round"/>
+          ''')
+
+          for x, y in points:
+              svg.append(f'''
+                <circle cx="{x:.2f}" cy="{y:.2f}"
+                        r="2.8" fill="#F8FAFC"/>
+              ''')
+
+          label_indices = sorted(
+              set(
+                  round(i * (len(days) - 1) / 6)
+                  for i in range(7)
+              )
+          )
+
+          for i in label_indices:
+              x = points[i][0]
+              label = datetime.strptime(
+                  days[i]["date"], "%Y-%m-%d"
+              ).strftime("%b %d")
+
+              svg.append(f'''
+                <text x="{x:.2f}"
+                      y="{baseline + 23}"
+                      text-anchor="middle"
+                      font-size="11"
+                      fill="#CBD5E1">{label}</text>
+              ''')
+
+          svg.append("</g></svg>")
+
+          Path("assets").mkdir(exist_ok=True)
+
+          Path(
+              "assets/contribution-activity.svg"
+          ).write_text(
+              "\n".join(svg),
+              encoding="utf-8"
+          )
+
+          print("Contribution graph generated successfully.")
+          PY
+
+      - name: Commit and push generated metrics
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git add assets/github-stats.svg
+          git add assets/top-languages.svg
+          git add assets/contribution-activity.svg
+
+          if git diff --cached --quiet; then
+            echo "No changes to commit."
+          else
+            git commit -m "chore: update GitHub profile metrics"
+            git pull --rebase
+            git push
+          fi
