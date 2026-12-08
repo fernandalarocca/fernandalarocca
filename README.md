@@ -88,37 +88,52 @@ Web application developed as a final graduation project, focused on library mana
 
 ---
 
+
 ## 📊 GitHub Statistics
 
 <div align="center">
 
-  <img height="165em" src="https://github-readme-stats.vercel.app/api?username=fernandalarocca&show_icons=true&bg_color=0D1117&title_color=A78BFA&text_color=F8FAFC&icon_color=06B6D4&border_color=7C3AED&include_all_commits=true"/>
+  <img width="48%" src="./assets/github-stats.svg" alt="GitHub Statistics"/>
 
-  <img height="165em" src="https://github-readme-stats.vercel.app/api/top-langs/?username=fernandalarocca&layout=compact&bg_color=0D1117&title_color=A78BFA&text_color=F8FAFC&border_color=7C3AED"/>
+  <img width="48%" src="./assets/top-languages.svg" alt="Most Used Languages"/>
 
 </div>
 
 ---
+
 
 ## 🔥 Contribution Streak
 
 <div align="center">
 
-  <img src="https://streak-stats.demolab.com?user=fernandalarocca&theme=tokyonight&background=0D1117&border=7C3AED&ring=06B6D4&fire=A78BFA&currStreakLabel=06B6D4"/>
+  <img src="https://streak-stats.demolab.com?user=fernandalarocca&theme=tokyonight&background=0D1117&border=7C3AED&ring=06B6D4&fire=A78BFA&currStreakLabel=06B6D4" alt="GitHub Contribution Streak"/>
 
 </div>
 
 ---
+
 
 ## 📈 Contribution Activity
 
 <div align="center">
 
-  <img width="100%" src="https://github-readme-activity-graph.vercel.app/graph?username=fernandalarocca&bg_color=0D1117&color=A78BFA&line=06B6D4&point=F8FAFC&area=true&hide_border=true"/>
+  <img width="100%" src="./assets/contribution-activity.svg" alt="GitHub Contribution Activity Graph"/>
 
 </div>
 
 ---
+
+
+## 🐍 Contribution Snake
+
+<div align="center">
+
+  <img width="100%" src="./assets/github-snake.svg" alt="GitHub Contribution Snake Animation"/>
+
+</div>
+
+---
+
 
 ## 🤝 Let's Connect
 
